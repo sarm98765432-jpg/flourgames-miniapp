@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FLOURGAMES</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        :root {
+            --bg-dark: #0a0a0f;
+            --bg-card: #151520;
+            --bg-light: #1e1e2e;
+            --primary: #8b5cf6;
+            --primary-light: #a78bfa;
+            --accent: #c4b5fd;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --text: #ffffff;
+            --text-muted: #94a3b8;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(180deg, rgba(139,92,246,0.2) 0%, transparent 100%);
+            padding: 15px;
+            border-bottom: 1px solid rgba(139,92,246,0.3);
+        }
+        
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            border: 2px solid var(--primary);
+        }
+        
+        .username {
+            font-weight: 600;
+            color: var(--text);
+        }
+        
+        .balance-display {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-card);
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 1px solid var(--primary);
+        }
+        
+        .balance-display .icon {
+            color: var(--warning);
+        }
+        
+        .balance-display .amount {
+            font-weight: 700;
+            color: var(--warning);
+        }
+        
+        /* Quick Games */
+        .quick-games {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+        
+        .quick-game {
+            min-width: 70px;
+            text-align: center;
+            padding: 10px;
+            background: var(--bg-card);
+            border-radius: 15px;
+            border: 1px solid rgba(139,92,246,0.3);
+        }
+        
+        .quick-game .icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #6d28d9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 5px;
+            font-size: 1.5em;
+        }
+        
+        .quick-game span {
+            font-size: 0.7em;
+            color: var(--text-muted);
+        }
+        
+        /* Main Content */
+        .container {
+            padding: 15px;
+        }
+        
+        .section-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title .icon {
+            color: var(--primary-light);
+        }
+        
+        /* Promo Banner */
+        .promo-banner {
+            background: linear-gradient(135deg, rgba(139,92,246,0.3), rgba(167,139,250,0.2));
+            border: 1px solid var(--primary);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .promo-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(139,92,246,0.3) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        
+        .promo-text {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .promo-text h3 {
+            font-size: 1.5em;
+            color: var(--primary-light);
+            margin-bottom: 5px;
+        }
+        
+        .promo-text p {
+            color: var(--text-muted);
+            font-size: 0.9em;
+        }
+
+      
+      /* Game Cards */
+.games-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.game-card {
+    background: var(--bg-card);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(139,92,246,0.3);
+    transition: transform 0.3s, box-shadow 0.3s;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    height: 200px; /* Фиксированная высота */
+}
+
+.game-card:active {
+    transform: scale(0.98);
+}
+
+.game-card:hover {
+    box-shadow: 0 0 30px rgba(139,92,246,0.3);
+}
+
+.game-image {
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3em;
+    flex-shrink: 0;
+}
+
+.game-image.rocket { 
+    background: linear-gradient(135deg, #8b5cf6, #ec4899); 
+}
+.game-image.mines { 
+    background: linear-gradient(135deg, #ef4444, #f97316); 
+}
+.game-image.plinko { 
+    background: linear-gradient(135deg, #06b6d4, #3b82f6); 
+}
+.game-image.coin { 
+    background: linear-gradient(135deg, #eab308, #f97316); 
+}
+
+.game-info {
+    padding: 15px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.game-info h3 {
+    font-size: 1.1em;
+    margin-bottom: 5px;
+    color: var(--text);
+}
+
+.game-info p {
+    font-size: 0.8em;
+    color: var(--text-muted);
+    line-height: 1.3;
+}
+
+        
+        /* Action Buttons */
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            padding: 18px;
+            border-radius: 15px;
+            border: none;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            box-shadow: 0 4px 20px rgba(139,92,246,0.4);
+        }
+        
+        .btn-secondary {
+            background: var(--bg-light);
+            color: var(--text);
+            border: 1px solid var(--primary);
+        }
+        
+        .btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            border-top: 1px solid rgba(139,92,246,0.3);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 1000;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 15px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.75em;
+            transition: color 0.3s;
+        }
+        
+        .nav-item.active {
+            color: var(--primary-light);
+        }
+        
+        .nav-item .icon {
+            font-size: 1.5em;
+        }
+        
+        /* Game Screen */
+        .game-screen {
+            display: none;
+            min-height: 100vh;
+            background: var(--bg-dark);
+        }
+        
+        .game-header {
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid rgba(139,92,246,0.3);
+        }
+        
+        .back-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--primary);
+            color: var(--text);
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        
+        .game-content {
+            padding: 20px;
+            text-align: center;
+        }
+        
+        /* Rocket Game */
+        .rocket-container {
+            position: relative;
+            height: 300px;
+            background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-dark) 100%);
+            border-radius: 20px;
+            border: 2px solid var(--primary);
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .rocket {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 3em;
+            transition: bottom 0.1s;
+        }
+        
+        .multiplier {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3em;
+            font-weight: 900;
+            color: var(--primary-light);
+            text-shadow: 0 0 30px var(--primary);
+        }
+        
+        .bet-controls {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .bet-controls input {
+            flex: 1;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid var(--primary);
+            background: var(--bg-card);
+            color: var(--text);
+            font-size: 1.1em;
+            text-align: center;
+        }
+        
+        /* Mines Game */
+        .mines-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin: 20px 0;
+            max-width: 350px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .mine-cell {
+            aspect-ratio: 1;
+            background: var(--bg-card);
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .mine-cell:active {
+            transform: scale(0.9);
+        }
+        
+        .mine-cell.opened {
+            background: rgba(139,92,246,0.3);
+            border-color: var(--success);
+        }
+        
+        .mine-cell.bomb {
+            background: var(--danger);
+            border-color: var(--danger);
+            animation: shake 0.5s;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        /* Plinko */
+        .plinko-board {
+            position: relative;
+            height: 400px;
+            background: var(--bg-card);
+            border-radius: 20px;
+            border: 2px solid var(--primary);
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .ball {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--warning);
+            border-radius: 50%;
+            box-shadow: 0 0 20px var(--warning);
+        }
+        
+        .pegs {
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            gap: 5px;
+            padding: 20px;
+        }
+        
+        .peg {
+            width: 10px;
+            height: 10px;
+            background: var(--primary);
+            border-radius: 50%;
+            margin: 10px auto;
+        }
+        
+        .slots {
+            display: flex;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 40px;
+        }
+        
+        .slot {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7em;
+            font-weight: 700;
+            border-top: 2px solid var(--primary);
+        }
+        
+        .slot:nth-child(1), .slot:nth-child(9) { background: rgba(239,68,68,0.3); color: #ef4444; }
+        .slot:nth-child(2), .slot:nth-child(8) { background: rgba(245,158,11,0.3); color: #f59e0b; }
+        .slot:nth-child(3), .slot:nth-child(7) { background: rgba(234,179,8,0.3); color: #eab308; }
+        .slot:nth-child(4), .slot:nth-child(6) { background: rgba(16,185,129,0.3); color: #10b981; }
+        .slot:nth-child(5) { background: rgba(139,92,246,0.5); color: #a78bfa; }
+        
+        /* Coin Flip */
+        .coin-container {
+            width: 150px;
+            height: 150px;
+            margin: 30px auto;
+            position: relative;
+            perspective: 1000px;
+        }
+        
+        .coin {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 3s;
+        }
+        
+        .coin.flipping {
+            animation: flip 3s ease-out;
+        }
+        
+        @keyframes flip {
+            0% { transform: rotateY(0); }
+            100% { transform: rotateY(1800deg); }
+        }
+        
+        .coin-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4em;
+            box-shadow: 0 0 30px rgba(139,92,246,0.5);
+        }
+        
+        .coin-heads {
+            background: linear-gradient(135deg, #eab308, #f59e0b);
+            border: 5px solid #fbbf24;
+        }
+        
+        .coin-tails {
+            background: linear-gradient(135deg, #6b7280, #9ca3af);
+            border: 5px solid #d1d5db;
+            transform: rotateY(180deg);
+        }
+        
+        .coin-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        /* Result Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            border: 2px solid var(--primary);
+            max-width: 300px;
+            width: 100%;
+        }
+        
+        .modal-content h2 {
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+        
+        .modal-content.win h2 { color: var(--success); }
+        .modal-content.lose h2 { color: var(--danger); }
+        
+        .modal-content p {
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+        
+        .spacer {
+            height: 80px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Main Screen -->
+    <div id="main-screen">
+        <div class="header">
+            <div class="header-top">
+                <div class="user-info">
+                    <div class="avatar">👤</div>
+                    <div class="username" id="username">Player</div>
+                </div>
+                <div class="balance-display">
+                    <span class="icon">⭐</span>
+                    <span class="amount" id="balance">1000</span>
+                </div>
+            </div>
+            <div class="quick-games">
+                <div class="quick-game" onclick="openGame('rocket')">
+                    <div class="icon">🚀</div>
+                    <span>Ракета</span>
+                </div>
+                <div class="quick-game" onclick="openGame('mines')">
+                    <div class="icon">💣</div>
+                    <span>Mines</span>
+                </div>
+                <div class="quick-game" onclick="openGame('plinko')">
+                    <div class="icon">🎱</div>
+                    <span>Plinko</span>
+                </div>
+                <div class="quick-game" onclick="openGame('coin')">
+                    <div class="icon">🪙</div>
+                    <span>Монетка</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="container">
+            <div class="promo-banner">
+                <div class="promo-text">
+                    <h3>💜 FLOURGAMES</h3>
+                    <p>Играй и выигрывай звёзды!</p>
+                </div>
+            </div>
+            
+            <h2 class="section-title">
+                <span class="icon">🎮</span>
+                Игровые режимы
+            </h2>
+            
+            <div class="games-grid">
+                <div class="game-card" onclick="openGame('rocket')">
+                    <div class="game-image rocket">🚀</div>
+                    <div class="game-info">
+                        <h3>Rocket</h3>
+                        <p>Лови множитель до краша!</p>
+                    </div>
+                </div>
+                <div class="game-card" onclick="openGame('plinko')">
+                    <div class="game-image plinko">🎱</div>
+                    <div class="game-info">
+                        <h3>Plinko</h3>
+                        <p>Брось шарик на удачу!</p>
+                    </div>
+                </div>
+                <div class="game-card" onclick="openGame('mines')">
+                    <div class="game-image mines">💣</div>
+                    <div class="game-info">
+                        <h3>Mines</h3>
+                        <p>Найди звёзды, избегай мин!</p>
+                    </div>
+                </div>
+                <div class="game-card" onclick="openGame('coin')">
+                    <div class="game-image coin">🪙</div>
+                    <div class="game-info">
+                        <h3>Coin Flip</h3>
+                        <p>Орёл или решка?</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="showModal('Пополнение', 'Функция в разработке')">Пополнить</button>
+                <button class="btn btn-secondary" onclick="showModal('Вывод', 'Функция в разработке')">Вывести</button>
+            </div>
+            
+            <div class="spacer"></div>
+        </div>
+        
+        <nav class="bottom-nav">
+            <a href="#" class="nav-item active" onclick="showScreen('main')">
+                <span class="icon">🎮</span>
+                <span>Игры</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showModal('Staking', 'В разработке')">
+                <span class="icon">💼</span>
+                <span>Staking</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showModal('Краш', 'В разработке')">
+                <span class="icon">🚀</span>
+                <span>Краш</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showModal('Партнёры', 'В разработке')">
+                <span class="icon">👥</span>
+                <span>Партнёры</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showProfile()">
+                <span class="icon">👤</span>
+                <span>Профиль</span>
+            </a>
+        </nav>
+    </div>
+    
+    <!-- Rocket Game -->
+    <div id="rocket-screen" class="game-screen">
+        <div class="game-header">
+            <button class="back-btn" onclick="backToMain()">← Назад</button>
+            <h2>🚀 Rocket</h2>
+        </div>
+        <div class="game-content">
+            <div class="rocket-container" id="rocket-container">
+                <div class="multiplier" id="rocket-multiplier">1.00x</div>
+                <div class="rocket" id="rocket">🚀</div>
+            </div>
+            <div class="bet-controls">
+                <input type="number" id="rocket-bet" placeholder="Ставка" min="10" value="100">
+                <input type="number" id="rocket-cashout" placeholder="Авто кэшаут" min="1.01" step="0.01" value="2.00">
+            </div>
+            <button class="btn btn-primary" id="rocket-btn" onclick="startRocket()" style="width:100%;">🚀 Запустить</button>
+        </div>
+    </div>
+    
+    <!-- Mines Game -->
+    <div id="mines-screen" class="game-screen">
+        <div class="game-header">
+            <button class="back-btn" onclick="backToMain()">← Назад</button>
+            <h2>💣 Mines</h2>
+        </div>
+        <div class="game-content">
+            <div style="margin-bottom:15px;">
+                <select id="mines-difficulty" style="padding:10px;border-radius:10px;background:var(--bg-card);color:var(--text);border:2px solid var(--primary);">
+                    <option value="3">3 мины (легко)</option>
+                    <option value="5">5 мин (средне)</option>
+                    <option value="10">10 мин (сложно)</option>
+                </select>
+            </div>
+            <div class="mines-grid" id="mines-grid"></div>
+            <div class="bet-controls">
+                <input type="number" id="mines-bet" placeholder="Ставка" min="10" value="100">
+                <button class="btn btn-primary" onclick="startMines()" style="flex:1;">💣 Начать</button>
+            </div>
+            <div id="mines-info" style="margin-top:15px;color:var(--text-muted);"></div>
+        </div>
+    </div>
+    
+    <!-- Plinko Game -->
+    <div id="plinko-screen" class="game-screen">
+        <div class="game-header">
+            <button class="back-btn" onclick="backToMain()">← Назад</button>
+            <h2>🎱 Plinko</h2>
+        </div>
+        <div class="game-content">
+            <div class="plinko-board" id="plinko-board">
+                <div class="pegs" id="pegs"></div>
+                <div class="slots" id="slots"></div>
+            </div>
+            <div class="bet-controls">
+                <input type="number" id="plinko-bet" placeholder="Ставка" min="10" value="100">
+                <button class="btn btn-primary" onclick="dropBall()" style="flex:1;">🎱 Бросить</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Coin Game -->
+    <div id="coin-screen" class="game-screen">
+        <div class="game-header">
+            <button class="back-btn" onclick="backToMain()">← Назад</button>
+            <h2>🪙 Coin Flip</h2>
+        </div>
+        <div class="game-content">
+            <div class="coin-container">
+                <div class="coin" id="coin">
+                    <div class="coin-face coin-heads">🦅</div>
+                    <div class="coin-face coin-tails">🦌</div>
+                </div>
+            </div>
+            <div class="coin-buttons">
+                <button class="btn btn-primary" onclick="flipCoin('heads')">🦅 Орёл</button>
+                <button class="btn btn-secondary" onclick="flipCoin('tails')">🦌 Решка</button>
+            </div>
+            <div class="bet-controls">
+                <input type="number" id="coin-bet" placeholder="Ставка" min="5" value="50" style="width:100%;">
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal -->
+    <div id="modal" class="modal" onclick="hideModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <h2 id="modal-title">Заголовок</h2>
+            <p id="modal-text">Текст</p>
+            <button class="btn btn-primary" onclick="hideModal()" style="width:100%;">OK</button>
+        </div>
+    </div>
+    
+    <script>
+        // Init
+        let tg = window.Telegram.WebApp;
+        tg.expand();
+        
+        let balance = parseInt(localStorage.getItem('flourgames_balance')) || 1000;
+        let username = tg.initDataUnsafe?.user?.username || 'Player';
+        
+        document.getElementById('username').textContent = username;
+        updateBalance();
+        
+        // Games state
+        let rocketInterval = null;
+        let minesActive = false;
+        let minesGrid = [];
+        let minesRevealed = 0;
+        
+        function updateBalance() {
+            document.getElementById('balance').textContent = balance;
+            localStorage.setItem('flourgames_balance', balance);
+        }
+        
+        function showScreen(screen) {
+            document.querySelectorAll('.game-screen').forEach(s => s.style.display = 'none');
+            document.getElementById('main-screen').style.display = screen === 'main' ? 'block' : 'none';
+        }
+        
+        function openGame(game) {
+            document.getElementById('main-screen').style.display = 'none';
+            document.querySelectorAll('.game-screen').forEach(s => s.style.display = 'none');
+            document.getElementById(game + '-screen').style.display = 'block';
+            
+            if (game === 'mines') initMinesGrid();
+            if (game === 'plinko') initPlinko();
+        }
+        
+        function backToMain() {
+            showScreen('main');
+            if (rocketInterval) clearInterval(rocketInterval);
+        }
+        
+        // Rocket Game
+        function startRocket() {
+            let bet = parseInt(document.getElementById('rocket-bet').value);
+            let autoCashout = parseFloat(document.getElementById('rocket-cashout').value);
+            
+            if (!bet || bet < 10 || bet > balance) {
+                showModal('Ошибка', 'Недостаточно средств или неверная ставка');
+                return;
+            }
+            
+            balance -= bet;
+            updateBalance();
+            
+            let multiplier = 1.00;
+            let crashed = false;
+            let btn = document.getElementById('rocket-btn');
+            btn.textContent = '💰 Кэшаут';
+            btn.onclick = cashoutRocket;
+            
+            let rocket = document.getElementById('rocket');
+            let multDisplay = document.getElementById('rocket-multiplier');
+            
+            // Generate crash point
+            let crashPoint = Math.random() < 0.05 ? 1.00 : (0.99 / (1 - Math.random() ** 0.5));
+            crashPoint = Math.max(1.00, Math.round(crashPoint * 100) / 100);
+            
+            rocketInterval = setInterval(() => {
+                multiplier += 0.01;
+                multiplier = Math.round(multiplier * 100) / 100;
+                multDisplay.textContent = multiplier.toFixed(2) + 'x';
+                rocket.style.bottom = (20 + multiplier * 20) + 'px';
+                
+                if (multiplier >= crashPoint) {
+                    clearInterval(rocketInterval);
+                    crashed = true;
+                    multDisplay.textContent = '💥 ' + crashPoint.toFixed(2) + 'x';
+                    multDisplay.style.color = '#ef4444';
+                    setTimeout(() => {
+                        showModal('💥 ВЗРЫВ!', `Ты проиграл ${bet} ⭐\nКраш на ${crashPoint.toFixed(2)}x`, false);
+                        resetRocket();
+                    }, 500);
+                }
+                
+                if (multiplier >= autoCashout && !crashed) {
+                    cashoutRocket();
+                }
+            }, 50);
+        }
+        
+        function cashoutRocket() {
+            if (!rocketInterval) return;
+            clearInterval(rocketInterval);
+            
+            let bet = parseInt(document.getElementById('rocket-bet').value);
+            let mult = parseFloat(document.getElementById('rocket-multiplier').textContent);
+            let win = Math.floor(bet * mult);
+            
+            balance += win;
+            updateBalance();
+            showModal('🚀 УСПЕХ!', `Ты выиграл ${win} ⭐\nКэшаут: ${mult.toFixed(2)}x`, true);
+            resetRocket();
+        }
+        
+        function resetRocket() {
+            document.getElementById('rocket-multiplier').textContent = '1.00x';
+            document.getElementById('rocket-multiplier').style.color = '';
+            document.getElementById('rocket').style.bottom = '20px';
+            let btn = document.getElementById('rocket-btn');
+            btn.textContent = '🚀 Запустить';
+            btn.onclick = startRocket;
+            rocketInterval = null;
+        }
+        
+        // Mines Game
+        function initMinesGrid() {
+            let grid = document.getElementById('mines-grid');
+            grid.innerHTML = '';
+            minesActive = false;
+            
+            for (let i = 0; i < 25; i++) {
+                let cell = document.createElement('div');
+                cell.className = 'mine-cell';
+                cell.textContent = '⬜';
+                cell.onclick = () => openMineCell(i);
+                grid.appendChild(cell);
+            }
+        }
+        
+        function startMines() {
+            let bet = parseInt(document.getElementById('mines-bet').value);
+            let difficulty = parseInt(document.getElementById('mines-difficulty').value);
+            
+            if (!bet || bet < 10 || bet > balance) {
+                showModal('Ошибка', 'Недостаточно средств');
+                return;
+            }
+            
+            balance -= bet;
+            updateBalance();
+            
+            // Generate mines
+            minesGrid = Array(25).fill(false);
+            let mines = 0;
+            while (mines < difficulty) {
+                let pos = Math.floor(Math.random() * 25);
+                if (!minesGrid[pos]) {
+                    minesGrid[pos] = true;
+                    mines++;
+                }
+            }
+            
+            minesActive = true;
+            minesRevealed = 0;
+            initMinesGrid();
+            document.getElementById('mines-info').textContent = `Открыто: 0 | Множитель: 1.00x`;
+        }
+        
+        function openMineCell(index) {
+            if (!minesActive) {
+                showModal('Игра не начата', 'Нажми "Начать" чтобы играть');
+                return;
+            }
+            
+            let cells = document.querySelectorAll('.mine-cell');
+            if (cells[index].classList.contains('opened')) return;
+            
+            if (minesGrid[index]) {
+                // Bomb!
+                cells[index].classList.add('bomb');
+                cells[index].textContent = '💥';
+                minesActive = false;
+                
+                // Reveal all mines
+                for (let i = 0; i < 25; i++) {
+                    if (minesGrid[i]) {
+                        cells[i].textContent = '💣';
+                        cells[i].style.background = 'rgba(239,68,68,0.3)';
+                    }
+                }
+                
+                showModal('💥 BOOM!', 'Ты попал на мину!', false);
+            } else {
+                // Safe
+                cells[index].classList.add('opened');
+                cells[index].textContent = '⭐';
+                minesRevealed++;
+                
+                let mult = [1.0, 1.15, 1.32, 1.52, 1.75, 2.02, 2.33, 2.69, 3.11, 3.60, 4.17, 4.84, 5.63, 6.56, 7.66, 8.97, 10.54, 12.43, 14.72, 17.52, 21.05, 25.58][minesRevealed] || 50;
+                document.getElementById('mines-info').textContent = `Открыто: ${minesRevealed} | Множитель: ${mult.toFixed(2)}x`;
+                
+                // Check win
+                let safeCells = 25 - parseInt(document.getElementById('mines-difficulty').value);
+                if (minesRevealed >= safeCells) {
+                    let bet = parseInt(document.getElementById('mines-bet').value);
+                    let win = Math.floor(bet * mult);
+                    balance += win;
+                    updateBalance();
+                    showModal('✅ ПОБЕДА!', `Ты открыл все ячейки!\nВыигрыш: ${win} ⭐`, true);
+                    minesActive = false;
+                }
+            }
+        }
+        
+        // Plinko
+        function initPlinko() {
+            let pegs = document.getElementById('pegs');
+            pegs.innerHTML = '';
+            
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 9; col++) {
+                    if ((row + col) % 2 === 0) {
+                        let peg = document.createElement('div');
+                        peg.className = 'peg';
+                        pegs.appendChild(peg);
+                    } else {
+                        pegs.appendChild(document.createElement('div'));
+                    }
+                }
+            }
+            
+            let slots = document.getElementById('slots');
+            slots.innerHTML = '';
+            let mults = [16, 9, 2, 1.4, 1.4, 1.2, 1.1, 1, 0.5, 1, 1.1, 1.2, 1.4, 1.4, 2, 9, 16];
+            for (let m of mults) {
+                let slot = document.createElement('div');
+                slot.className = 'slot';
+                slot.textContent = m + 'x';
+                slots.appendChild(slot);
+            }
+        }
+        
+        function dropBall() {
+            let bet = parseInt(document.getElementById('plinko-bet').value);
+            if (!bet || bet < 10 || bet > balance) {
+                showModal('Ошибка', 'Недостаточно средств');
+                return;
+            }
+            
+            balance -= bet;
+            updateBalance();
+            
+            let ball = document.createElement('div');
+            ball.className = 'ball';
+            ball.style.left = '50%';
+            ball.style.top = '10px';
+            document.getElementById('plinko-board').appendChild(ball);
+            
+            let pos = 8;
+            let step = 0;
+            let interval = setInterval(() => {
+                step++;
+                pos += Math.random() < 0.5 ? -0.5 : 0.5;
+                pos = Math.max(0, Math.min(16, pos));
+                
+                ball.style.left = (10 + pos * 5) + '%';
+                ball.style.top = (10 + step * 10) + '%';
+                
+                if (step >= 8) {
+                    clearInterval(interval);
+                    let finalPos = Math.round(pos);
+                    let mults = [16, 9, 2, 1.4, 1.4, 1.2, 1.1, 1, 0.5, 1, 1.1, 1.2, 1.4, 1.4, 2, 9, 16];
+                    let mult = mults[finalPos];
+                    let win = Math.floor(bet * mult);
+                    
+                    if (mult >= 1) {
+                        balance += win;
+                        updateBalance();
+                        showModal('🎱 ПЛИНКО!', `Множитель: ${mult}x\nВыигрыш: ${win} ⭐`, true);
+                    } else {
+                        showModal('🎱 ПЛИНКО', `Множитель: ${mult}x\nПроигрыш: ${bet} ⭐`, false);
+                    }
+                    
+                    setTimeout(() => ball.remove(), 1000);
+                }
+            }, 200);
+        }
+        
+        // Coin Flip
+        function flipCoin(choice) {
+            let bet = parseInt(document.getElementById('coin-bet').value);
+            if (!bet || bet < 5 || bet > balance) {
+                showModal('Ошибка', 'Недостаточно средств');
+                return;
+            }
+            
+            balance -= bet;
+            updateBalance();
+            
+            let coin = document.getElementById('coin');
+            coin.classList.add('flipping');
+            
+            setTimeout(() => {
+                coin.classList.remove('flipping');
+                let result = Math.random() < 0.5 ? 'heads' : 'tails';
+                coin.style.transform = result === 'heads' ? 'rotateY(0deg)' : 'rotateY(180deg)';
+                
+                let win = result === choice;
+                if (win) {
+                    let winAmount = Math.floor(bet * 1.95);
+                    balance += winAmount;
+                    updateBalance();
+                    showModal('🦅 ПОБЕДА!', `Выпало: ${result === 'heads' ? 'Орёл' : 'Решка'}\nВыигрыш: ${winAmount} ⭐`, true);
+                } else {
+                    showModal('🦌 ПРОИГРЫШ', `Выпало: ${result === 'heads' ? 'Орёл' : 'Решка'}\nПроигрыш: ${bet} ⭐`, false);
+                }
+            }, 3000);
+        }
+        
+        // Modal
+        function showModal(title, text, win) {
+            let modal = document.getElementById('modal');
+            let content = modal.querySelector('.modal-content');
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-text').textContent = text;
+            content.className = 'modal-content ' + (win ? 'win' : win === false ? 'lose' : '');
+            modal.classList.add('show');
+        }
+        
+        function hideModal() {
+            document.getElementById('modal').classList.remove('show');
+        }
+        
+        function showProfile() {
+            showModal('👤 Профиль', `Баланс: ${balance} ⭐\nИгр сыграно: много 😎`);
+        }
+    </script>
+</body>
+</html>
